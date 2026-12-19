@@ -1,0 +1,98 @@
+Q1 – Object Copying
+
+a) What happens when one object variable is assigned to another?
+
+A class variable holds a reference to an object. Assigning it to another variable copies that reference, so both variables point to the same object. For example, changing second.Description also changes what is seen through first.
+
+b) Does assignment create a new object?
+
+No. It only copies the reference. ReferenceEquals(first, second) is true after second = first.
+
+c) Object copy versus reference copy
+
+A reference copy creates another way to reach the same object. An object copy creates a separate object with copied data. The two separate objects can then be changed independently, depending on how their members were copied.
+
+Shipment second = first;          // same object
+Shipment copy = first.DeepCopy(); // separate object and address
+
+
+Q2 – Shallow Copy vs Deep Copy
+
+a) Shallow copy
+
+A shallow copy creates a new outer object and copies its fields. In C#, MemberwiseClone() makes this kind of copy.
+
+b) Deep copy
+
+A deep copy creates a new outer object and also creates new copies of referenced objects that should be independent.
+
+c) Reference members in a shallow copy
+
+The reference value is copied, so both objects point to the same referenced member. For example, two shipments made with MemberwiseClone() share one DeliveryAddress.
+
+d) Reference members in a deep copy
+
+The referenced objects are copied too. The copied shipment gets a different DeliveryAddress, so editing its address does not edit the original address.
+
+e) When is deep copy safer?
+
+Deep copy is safer when a shipment must be edited as a draft without changing the original shipment or its delivery address.
+
+
+Q3 – Static Members
+
+a) Static field versus instance field
+
+A static field belongs to the type and has one shared value for all instances. An instance field belongs to each object, so every object has its own value. Shipment.TotalShipmentsCreated is shared; a shipment's Weight belongs to that shipment.
+
+b) Static method
+
+A static method is called on the type, such as Shipment.GetTotalShipmentsCreated(). It can directly access static members. It cannot directly access instance members because it has no particular object; it needs an object reference.
+
+c) Static constructor
+
+A static constructor initializes type-wide state. C# runs it automatically once, before the type is first used in a way that requires initialization. It has no access modifier or parameters and must not be called directly.
+
+d) Static class
+
+A static class contains only static members and cannot be instantiated with new. For example, DeliveryUtilities.PrintSeparator() is called on the class.
+
+
+Q4 – Extension Methods
+
+a) Extension method
+
+An extension method adds a method-like call to a type without changing that type's source code. It is still a static method behind the scenes.
+
+b) First parameter keyword
+
+The first parameter uses the this keyword, followed by the type being extended:
+
+public static string GetSummary(this Shipment shipment) => ...;
+
+c) Where it is declared
+
+It must be declared in a non-nested, non-generic static class, and the method itself must be static.
+
+d) Private members
+
+No. An extension method cannot access private members of the extended class. It can use public members available to its caller.
+
+
+Q5 – Partial Classes and Partial Methods
+
+a) Partial class
+
+A partial class is one class definition split across multiple source files. Every part uses the partial keyword, and the compiler combines them into one type.
+
+b) Why split a class across files?
+
+Splitting lets related code be organized separately, such as core shipment data in Shipment.cs and tracking behavior in Shipment.Tracking.cs, while keeping one class and its access rules.
+
+c) Partial method
+
+A partial method is declared in one part of a partial class and can be implemented in another part of the same class. Here, tracking updates call a partial method implemented in another shipment file.
+
+d) Missing implementation
+
+For the traditional private void partial method used here, if there is no implementation, the compiler removes the declaration and its calls. No runtime call occurs. Newer C# versions allow other partial-method forms with stricter implementation requirements; this project uses the broadly supported traditional form.
